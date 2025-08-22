@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo Metodológico - Mapa Mental</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(ellipse at center, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .background-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-image: 
+                radial-gradient(circle at 25px 25px, rgba(255,255,255,.2) 2px, transparent 2px),
+                radial-gradient(circle at 75px 75px, rgba(255,255,255,.2) 2px, transparent 2px);
+            background-size: 100px 100px;
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 300;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+            font-weight: 400;
+        }
+
+        .mind-map-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 5;
+        }
+
+        .concept-node {
+            position: relative;
+            margin: 2rem 0;
+            transform: scale(0.95);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .concept-node:hover {
+            transform: scale(1);
+        }
+
+        .node-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.1),
+                0 0 0 1px rgba(255,255,255,0.1);
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .node-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24, #6c5ce7);
+            border-radius: 25px 25px 0 0;
+        }
+
+        .node-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .node-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .tag:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .node-description {
+            color: #555;
+            line-height: 1.7;
+            font-size: 1rem;
+            text-align: justify;
+            background: rgba(248, 250, 252, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            font-style: italic;
+        }
+
+        .connection-line {
+            width: 4px;
+            height: 80px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            margin: 0 auto;
+            position: relative;
+            border-radius: 2px;
+        }
+
+        .connection-line::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 15px solid #764ba2;
+        }
+
+        .flow-text {
+            text-align: center;
+            color: white;
+            font-weight: 600;
+            margin: 1rem 0;
+            font-size: 1.1rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* Cores específicas para cada nó */
+        .identidade .node-card::before {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a52);
+        }
+
+        .identidade .tag {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+        }
+
+        .metodologia .node-card::before {
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+        }
+
+        .metodologia .tag {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        }
+
+        .didatica .node-card::before {
+            background: linear-gradient(90deg, #45b7d1, #3498db);
+        }
+
+        .didatica .tag {
+            background: linear-gradient(135deg, #45b7d1, #3498db);
+        }
+
+        .pratica .node-card::before {
+            background: linear-gradient(90deg, #f9ca24, #f39c12);
+        }
+
+        .pratica .tag {
+            background: linear-gradient(135deg, #f9ca24, #f39c12);
+        }
+
+        .acao .node-card::before {
+            background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+        }
+
+        .acao .tag {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        }
+
+        .footer-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            margin: 3rem 2rem 2rem;
+            padding: 3rem;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .footer-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .footer-content {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            text-align: justify;
+        }
+
+        .footer-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-content strong {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Animações */
+        @keyframes nodeAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(0.95);
+            }
+        }
+
+        .concept-node {
+            animation: nodeAppear 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .concept-node:nth-child(1) { animation-delay: 0.1s; }
+        .concept-node:nth-child(3) { animation-delay: 0.3s; }
+        .concept-node:nth-child(5) { animation-delay: 0.5s; }
+        .concept-node:nth-child(7) { animation-delay: 0.7s; }
+        .concept-node:nth-child(9) { animation-delay: 0.9s; }
+        .concept-node:nth-child(11) { animation-delay: 1.1s; }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .node-card {
+                padding: 1.5rem;
+                margin: 0 1rem;
+            }
+            
+            .tags-container {
+                gap: 8px;
+            }
+            
+            .tag {
+                padding: 8px 14px;
+                font-size: 0.8rem;
+            }
+            
+            .footer-section {
+                margin: 2rem 1rem;
+                padding: 2rem;
+            }
+        }
+
+        /* Efeito de pulso para destacar interatividade */
+        @keyframes pulse {
+            0% { box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+            50% { box-shadow: 0 25px 50px rgba(102, 126, 234, 0.2); }
+            100% { box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        }
+
+        .node-card:hover {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-pattern"></div>
+    
+    <div class="header">
+        <h1 class="main-title">Modelo Metodológico</h1>
+        <p class="subtitle">Minha Forma de Trabalho em Educação Física</p>
+    </div>
+
+    <div class="mind-map-container">
+        
+        <!-- Identidade Docente + Abordagem -->
+        <div class="concept-node identidade">
+            <div class="node-card">
+                <h2 class="node-title">Identidade Docente + Abordagem Pedagógica</h2>
+                <div class="tags-container">
+                    <div class="tag">Crenças e valores</div>
+                    <div class="tag">Experiências</div>
+                    <div class="tag">Visão de mundo</div>
+                    <div class="tag">Construtivismo</div>
+                    <div class="tag">Desenvolvimentismo</div>
+                    <div class="tag">Abordagem híbrida</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="connection-line"></div>
+        <div class="flow-text">Influenciam</div>
+
+        <!-- Metodologia -->
+        <div class="concept-node metodologia">
+            <div class="node-card">
+                <h2 class="node-title">Metodologia de Trabalho</h2>
+                <div class="node-description">
+                    Base que organiza toda a sua atuação, Modelo metodológico autoral. Minha forma de trabalho é composta ou embasada e influenciada pela minha abordagem que é ligada às correntes filosóficas do desenvolvimentismo e construtivismo, mas decidi usar uma abordagem híbrida das abordagens sem nada engessado. Também é influenciada pela minha identidade docente.
+                </div>
+            </div>
+        </div>
+
+        <div class="connection-line"></div>
+        <div class="flow-text">Se expressa por meio da</div>
+
+        <!-- Didática -->
+        <div class="concept-node didatica">
+            <div class="node-card">
+                <h2 class="node-title">Didática</h2>
+                <div class="tags-container">
+                    <div class="tag">Linguagem clara</div>
+                    <div class="tag">Feedbacks</div>
+                    <div class="tag">Estratégias de motivação</div>
+                    <div class="tag">Relação com os alunos</div>
+                </div>
+                <div class="node-description">
+                    A Didática é a ponte entre teoria e prática pedagógica. A minha didática seria a forma como ensino, como penso, como reflito sobre minhas práticas pedagógicas, como me comunico e me expresso, a abordagem no tom de voz, os feedbacks, como explico de maneira clara e de fácil entendimento o conteúdo, a atividade, a tarefa.
+                </div>
+            </div>
+        </div>
+
+        <div class="connection-line"></div>
+        <div class="flow-text">Se concretiza na</div>
+
+        <!-- Prática Pedagógica -->
+        <div class="concept-node pratica">
+            <div class="node-card">
+                <h2 class="node-title">Prática Pedagógica</h2>
+                <div class="tags-container">
+                    <div class="tag">Planejamento</div>
+                    <div class="tag">Planos de aula</div>
+                    <div class="tag">Definição de Conteúdos</div>
+                    <div class="tag">BNCC</div>
+                    <div class="tag">Cultura Corporal do Movimento</div>
+                    <div class="tag">Unidades temáticas</div>
+                    <div class="tag">Definição de objetivos</div>
+                    <div class="tag">Intencionalidade das habilidades</div>
+                </div>
+                <div class="node-description">
+                    Conjunto de escolhas concretas feitas pelo professor. A minha prática pedagógica seria as escolhas das atividades, dos conteúdos, das tarefas, a organização, o planejamento, as unidades temáticas onde irei trabalhar a fim de atingir os objetivos. Palavra-chave: organização intencional da aprendizagem.
+                </div>
+            </div>
+        </div>
+
+        <div class="connection-line"></div>
+        <div class="flow-text">Se realiza na</div>
+
+        <!-- Ação Pedagógica -->
+        <div class="concept-node acao">
+            <div class="node-card">
+                <h2 class="node-title">Ação Pedagógica</h2>
+                <div class="tags-container">
+                    <div class="tag">Aquecimento</div>
+                    <div class="tag">Desenvolvimento</div>
+                    <div class="tag">Parte final</div>
+                    <div class="tag">Reflexão sobre a aula</div>
+                </div>
+                <div class="node-description">
+                    A aula em si, acontecendo com os alunos. O fazer na prática: a aula acontecendo, o aluno em movimento, a atividade aplicada. É a materialização das suas intenções pedagógicas. Inclui: aquecimento, desenvolvimento, parte final. A condução real da aula (adaptações em tempo real, mediação de conflitos, incentivo).
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Seção de Introdução/Reflexão -->
+    <div class="footer-section">
+        <h3 class="footer-title">Reflexão Metodológica</h3>
+        <div class="footer-content">
+            <p>
+                Minha metodologia de trabalho é baseada e influenciada pela minha <strong>abordagem pedagógica</strong> 
+                (um hibridismo entre construtivismo e desenvolvimentismo) e pela minha 
+                <strong>identidade docente</strong>, formada por minhas crenças, valores e experiências.
+            </p>
+            <p>
+                A <strong>didática</strong> representa como ensino, reflito sobre minhas práticas e me comunico com os alunos. 
+                A <strong>prática pedagógica</strong> é o conjunto de escolhas concretas: atividades, conteúdos, tarefas, 
+                planejamento e organização das unidades temáticas.
+            </p>
+            <p>
+                Por fim, a <strong>ação pedagógica</strong> é a aula acontecendo em si, com todas as interações e 
+                adaptações do momento, materializando toda a construção metodológica em experiências reais de aprendizagem.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Adiciona interatividade aos tags
+        document.querySelectorAll('.tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-3px) scale(1)';
+                }, 100);
+            });
+        });
+
+        // Adiciona efeito de clique nos cards
+        document.querySelectorAll('.node-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const node = this.parentElement;
+                node.style.transform = 'scale(1.02)';
+                setTimeout(() => {
+                    node.style.transform = 'scale(1)';
+                }, 200);
+            });
+        });
+
+        // Efeito de paralaxe sutil no scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const rate = scrolled * -0.2;
+            document.querySelector('.background-pattern').style.transform = 
+                `translateY(${rate}px)`;
+        });
+    </script>
+
+</body>
+</html>
